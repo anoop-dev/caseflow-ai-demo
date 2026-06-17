@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CaseFlow AI – Interactive Mobile Prototype</title>
+<style>
+  :root{
+    --blue:#0b5fc7; --blue2:#084b9b; --navy:#082554; --bg:#eef4fb; --card:#fff; --line:#e6edf7;
+    --ink:#132238; --muted:#6b7b93; --green:#16a34a; --red:#dc2626; --orange:#f59e0b; --purple:#7c3aed;
+    --teal:#0f9aa8; --soft:#f8fbff; --shadow:0 22px 60px rgba(8,37,84,.18);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(180deg,#e8f1fe,#f8fbff 25%,#edf4fb);color:var(--ink)}
+  a{text-decoration:none;color:inherit}
+  .page{max-width:1200px;margin:auto;padding:22px 18px 42px}
+  .hero{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+  .brand{display:flex;gap:14px;align-items:center}
+  .logo{width:62px;height:62px;border-radius:18px;background:linear-gradient(135deg,var(--navy),var(--blue));display:grid;place-items:center;color:#fff;font-size:30px;box-shadow:var(--shadow)}
+  h1{margin:0;font-size:34px;letter-spacing:-.03em;color:#082554}
+  .sub{color:var(--muted);margin-top:4px}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{background:#fff;border:1px solid #dce7f5;padding:10px 14px;border-radius:14px;font-weight:800;color:#234;box-shadow:0 8px 20px rgba(11,95,199,.06);cursor:pointer}
+  .btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+  .intro{background:#fff;border:1px solid #d8e5f8;border-left:5px solid var(--blue);padding:14px 16px;border-radius:16px;color:#42526b;margin-bottom:22px}
+  .layout{display:grid;grid-template-columns:320px 1fr;gap:22px;align-items:start}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:0 16px 40px rgba(8,37,84,.08)}
+  .side{padding:18px}
+  .side h3{margin:0 0 6px;color:#10284d}
+  .side p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+  .feature-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .feature{padding:12px;border-radius:16px;background:#f8fbff;border:1px solid var(--line)}
+  .feature strong{display:block;font-size:14px;color:#14335f}
+  .feature span{font-size:12px;color:var(--muted)}
+  .mini-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .chip{padding:8px 12px;border-radius:999px;background:#eff5ff;border:1px solid #d6e5fb;font-size:12px;font-weight:800;color:#234f8e;cursor:pointer}
+  .chip.active{background:var(--blue);border-color:var(--blue);color:#fff}
+
+  .prototype-wrap{display:flex;justify-content:center;padding:24px;min-height:820px}
+  .phone{width:360px;background:#0b1322;border-radius:42px;padding:12px;box-shadow:0 30px 70px rgba(8,37,84,.25);position:relative}
+  .phone:before{content:"";position:absolute;inset:8px;border-radius:36px;border:1px solid rgba(255,255,255,.08)}
+  .notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:112px;height:24px;background:#050a12;border-radius:16px;z-index:50}
+  .screen-shell{background:var(--soft);border-radius:32px;overflow:hidden;height:760px;position:relative}
+  .status{height:28px;background:#fff;display:flex;justify-content:space-between;align-items:center;padding:9px 18px 0;font-size:12px;font-weight:900;position:relative;z-index:20}
+  .screen-stack{position:absolute;inset:28px 0 62px 0;overflow:hidden;background:var(--soft)}
+  .mobile-screen{position:absolute;inset:0;padding-bottom:12px;overflow:auto;background:var(--soft);transform:translateX(100%);opacity:0;transition:transform .32s ease, opacity .32s ease;pointer-events:none}
+  .mobile-screen.active{transform:translateX(0);opacity:1;pointer-events:auto;z-index:3}
+  .mobile-screen.left{transform:translateX(-100%);opacity:0}
+  .mobile-screen.right{transform:translateX(100%);opacity:0}
+  .appbar{padding:18px 16px 14px;background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff}
+  .appbar.light{background:#fff;color:#12233d;border-bottom:1px solid var(--line)}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .title{font-size:22px;font-weight:900;letter-spacing:-.02em}
+  .tiny{font-size:12px;color:#dbe8ff}.tiny.dark{color:var(--muted)}
+  .iconbtn{width:34px;height:34px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:16px;cursor:pointer}
+  .iconbtn.white{background:#eef4fb;color:#1d3557}
+  .content{padding:14px 14px 20px}
+  .chips-row{display:flex;gap:8px;overflow:auto;padding-bottom:6px}
+  .filter-chip{padding:8px 12px;border-radius:999px;background:#fff;border:1px solid var(--line);white-space:nowrap;font-size:12px;font-weight:800;color:#38506d}
+  .filter-chip.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 8px 24px rgba(8,37,84,.04)}
+  .thread{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:start;cursor:pointer}
+  .avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#d9e8ff,#bcd3f8);color:#18407f;font-weight:900;position:relative}
+  .online{position:absolute;right:1px;bottom:2px;width:10px;height:10px;border-radius:50%;background:var(--green);border:2px solid #fff}
+  .name{font-weight:800;font-size:14px}
+  .meta{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.35}
+  .badge{display:inline-block;margin-top:6px;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:900}
+  .b-orange{background:#fff1dd;color:#a76100}.b-red{background:#ffe3e3;color:#b42318}.b-green{background:#def7e7;color:#137a46}.b-yellow{background:#fff5d7;color:#8a6b00}.b-purple{background:#efe7ff;color:#6d3edb}.b-blue{background:#e7f0ff;color:#1e4fd7}
+  .unread{min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:800}
+  .muteright{font-size:11px;color:var(--muted);text-align:right}
+  .group-title{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 8px;color:#233651;font-size:13px;font-weight:900}
+  .hearing{display:grid;grid-template-columns:56px 1fr auto;gap:10px;align-items:start}
+  .time{font-size:13px;font-weight:900;color:#164892}
+  .subtitle{font-size:12px;color:var(--muted);margin-top:3px}
+  .mini{font-size:11px;color:#637896;margin-top:4px}
+  .statusline{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .summary{background:linear-gradient(135deg,#0e7a90,#0d9383);color:#fff;border-radius:20px;padding:14px}
+  .summary .top{display:grid;grid-template-columns:54px 1fr auto;gap:10px;align-items:center}
+  .ava2{width:54px;height:54px;border-radius:16px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-weight:900}
+  .kv{display:grid;grid-template-columns:108px 1fr;gap:6px;font-size:12px;margin-top:10px}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px;margin-top:12px}
+  .tab{text-align:center;padding:8px;border-radius:10px;font-size:12px;font-weight:800;color:#5f728d}.tab.active{background:#e8f1ff;color:#14439a}
+  .chat{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .bubble{max-width:85%;padding:10px 12px;border-radius:16px;font-size:12px;line-height:1.42;background:#fff;border:1px solid var(--line)}
+  .bubble.ai{align-self:flex-start;border-top-left-radius:6px}.bubble.me{align-self:flex-end;background:#eaf6ea;border-top-right-radius:6px}
+  .chatinput{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);padding:10px 12px;border-radius:18px;margin-top:10px;font-size:12px;color:var(--muted)}
+  .actions{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+  .action{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;font-size:11px;font-weight:800;color:#3e5575}
+  .queue-item{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start;cursor:pointer}
+  .qicon{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-size:18px}
+  .approve-btns{display:flex;gap:8px;margin-top:8px}.smallbtn{padding:7px 10px;border-radius:10px;font-size:12px;font-weight:800;border:1px solid var(--line);background:#fff;cursor:pointer}.smallbtn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .statbar{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:12px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px}.stat strong{display:block;font-size:24px;margin-top:6px}.stat .cap{font-size:12px;color:var(--muted)}
+  .toolrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tool{background:#fff;border:1px solid var(--line);padding:7px 10px;border-radius:10px;font-size:12px;font-weight:800;color:#3b5370}
+  .voicebox{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;text-align:center}.wave{height:46px;border-radius:12px;background:linear-gradient(180deg,#eef5ff,#fbfdff);display:flex;align-items:center;justify-content:center;color:#3e67b1;font-size:26px;margin:8px 0}.select{background:#f8fbff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;color:#4e6484;margin-top:8px}
+  .table{width:100%;border-collapse:collapse;font-size:12px;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .table th,.table td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.table th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#6b7b93;background:#f8fbff}.table tr:last-child td{border-bottom:none}
+  .fab{position:absolute;right:18px;bottom:78px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue2),var(--blue));color:#fff;font-size:22px;box-shadow:0 20px 34px rgba(11,95,199,.34);z-index:6;cursor:pointer}
+  .bottomnav{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 8px 10px;z-index:8}
+  .navitem{text-align:center;font-size:11px;color:#5e718c;font-weight:700;cursor:pointer}.navitem .ico{display:block;font-size:18px;margin-bottom:3px}.navitem.active{color:var(--blue)}
+  .toast{position:absolute;left:50%;transform:translateX(-50%);bottom:74px;background:#10284d;color:#fff;padding:10px 14px;border-radius:14px;font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .25s ease, transform .25s ease;z-index:9}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+  @media (max-width:960px){.layout{grid-template-columns:1fr}.prototype-wrap{padding:18px 6px}}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="hero">
+    <div class="brand">
+      <div class="logo">⚖️</div>
+      <div>
+        <h1>CaseFlow AI</h1>
+        <div class="sub">Interactive iPhone-style mobile prototype with screen-to-screen navigation and transitions</div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="btn primary" id="lawyerModeBtn">Lawyer Mode</button>
+      <button class="btn" id="officeModeBtn">Back Office Mode</button>
+      <button class="btn" id="resetBtn">Reset to Home</button>
+    </div>
+  </div>
+
+  <div class="intro"><strong>Prototype behavior:</strong> bottom tabs switch screens with transitions, case cards open a case-detail screen, approval items open an approval detail view, and the mode buttons switch between lawyer and back-office journeys.</div>
+
+  <div class="layout">
+    <div class="panel side">
+      <h3>Demo Journey</h3>
+      <p>Use this as a pitchable product model. It feels like a real mobile app while staying simple enough for senior lawyers and office staff.</p>
+      <div class="feature-list">
+        <div class="feature"><strong>Lawyer Home / Inbox</strong><span>Messaging-style case list with payment, approval and risk tags.</span></div>
+        <div class="feature"><strong>Today’s Court Board</strong><span>Shows court, judge, timing, assigned junior and risk.</span></div>
+        <div class="feature"><strong>Case Detail + AI Chat</strong><span>Lawyer can ask questions like talking to a junior.</span></div>
+        <div class="feature"><strong>Approval Queue</strong><span>Client messages, vakalath and petty closures stay controlled.</span></div>
+        <div class="feature"><strong>Back Office Dashboard</strong><span>Voice intake, file scan, OCR queue, historical load and petty tracking.</span></div>
+      </div>
+      <div class="mini-actions">
+        <div class="chip active" data-goto="home">Open Inbox</div>
+        <div class="chip" data-goto="today">Open Court Board</div>
+        <div class="chip" data-goto="case">Open Case Detail</div>
+        <div class="chip" data-goto="approvals">Open Approvals</div>
+        <div class="chip" data-goto="office">Open Back Office</div>
+      </div>
+    </div>
+
+    <div class="panel prototype-wrap">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen-shell">
+          <div class="status"><span>9:41</span><span>📶 5G &nbsp; 🔋</span></div>
+          <div class="screen-stack">
+
+            <section class="mobile-screen active" id="screen-home" data-title="Home">
+              <div class="appbar light">
+                <div class="row"><div><div class="tiny dark">Good morning</div><div class="title" style="font-size:23px;color:#0d2d68">CaseFlow AI</div></div><div class="row"><div class="iconbtn white">🔎</div><div class="iconbtn white" id="voiceToastBtn">🎤</div></div></div>
+              </div>
+              <div class="content">
+                <div class="chips-row"><div class="filter-chip active">All</div><div class="filter-chip">My Cases</div><div class="filter-chip">Team</div><div class="filter-chip">Unread</div></div>
+                <div class="list">
+                  <div class="card thread open-case">
+                    <div class="avatar">RK<div class="online"></div></div>
+                    <div>
+                      <div class="name">Ramesh Kumar vs. State</div>
+                      <div class="meta">Next hearing: 24 May 2025 • Delhi High Court</div>
+                      <span class="badge b-orange">Approval Required</span>
+                    </div>
+                    <div><div class="muteright">9:30 AM</div><div class="unread" style="margin-top:8px">2</div></div>
+                  </div>
+                  <div class="card thread open-case">
+                    <div class="avatar">SS<div class="online"></div></div>
+                    <div>
+                      <div class="name">Sunita Sharma vs. ICICI Bank</div>
+                      <div class="meta">Next hearing: 28 May 2025 • High Court</div>
+                      <span class="badge b-red">Payment Pending</span>
+                    </div>
+                    <div><div class="muteright">9:12 AM</div><div class="unread" style="margin-top:8px">1</div></div>
+                  </div>
+                  <div class="card thread">
+                    <div class="avatar">MA<div class="online"></div></div>
+                    <div>
+                      <div class="name">Mohd. Arif vs. XYZ Pvt. Ltd.</div>
+                      <div class="meta">Next hearing: 30 May 2025 • Tis Hazari</div>
+                      <span class="badge b-red">Petty Risk</span>
+                    </div>
+                    <div class="muteright">Yesterday</div>
+                  </div>
+                  <div class="card thread">
+                    <div class="avatar">NV<div class="online"></div></div>
+                    <div>
+                      <div class="name">Neha Verma vs. Rajesh Verma</div>
+                      <div class="meta">Next hearing: 02 Jun 2025 • Family Court</div>
+                      <span class="badge b-yellow">Docs Pending</span>
+                    </div>
+                    <div class="muteright">Yesterday</div>
+                  </div>
+                  <div class="card thread">
+                    <div class="avatar">AS<div class="online"></div></div>
+                    <div>
+                      <div class="name">Amit Singhal vs. State</div>
+                      <div class="meta">Next hearing: 05 Jun 2025 • JMFC</div>
+                      <span class="badge b-purple">Client Hold</span>
+                    </div>
+                    <div class="muteright">Tue</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="mobile-screen right" id="screen-today" data-title="Today">
+              <div class="appbar">
+                <div class="row"><div class="title">Today’s Court Board</div><div class="iconbtn" id="courtVoiceBtn">🎤</div></div>
+                <div class="tiny">Friday, 23 May 2025</div>
+              </div>
+              <div class="content">
+                <div class="card" style="padding:10px 12px;margin-bottom:10px">
+                  <div class="row"><div class="name">📍 District Court, Koramangala</div><div class="filter-chip" style="padding:6px 10px">Filter</div></div>
+                </div>
+                <div class="group-title"><span>🏛️ Delhi High Court</span><span>2 matters</span></div>
+                <div class="list">
+                  <div class="card hearing open-case"><div class="time">10:30 AM</div><div><div class="name">Ramesh Kumar vs. State</div><div class="subtitle">Justice A. K. Mehta</div><div class="mini">Representing: Adv. Vikram Singh</div><div class="statusline"><span class="badge b-green">On Track</span></div></div><div>›</div></div>
+                  <div class="card hearing"><div class="time">12:15 PM</div><div><div class="name">Sunita Sharma vs. ICICI Bank</div><div class="subtitle">Justice Neena Bansal Krishna</div><div class="mini">Representing: Adv. Priya Nair</div><div class="statusline"><span class="badge b-red">High Risk</span><span class="badge b-orange">Petty Payment Pending</span></div></div><div>›</div></div>
+                </div>
+                <div class="group-title"><span>🏛️ Tis Hazari Courts</span><span>1 matter</span></div>
+                <div class="card hearing"><div class="time">02:30 PM</div><div><div class="name">Mohd. Arif vs. XYZ Pvt. Ltd.</div><div class="subtitle">Court No. 24 – Judge S. K. Jain</div><div class="mini">Representing: Adv. Arjun Malik</div><div class="statusline"><span class="badge b-orange">Petty Risk</span></div></div><div>›</div></div>
+                <div class="group-title"><span>🏛️ Saket District Court</span><span>1 matter</span></div>
+                <div class="card hearing"><div class="time">04:00 PM</div><div><div class="name">Neha Verma vs. Rajesh Verma</div><div class="subtitle">Court No. 302 – Judge Reema Kaul</div><div class="mini">Representing: Adv. Kavita Rao</div><div class="statusline"><span class="badge b-yellow">Docs Pending</span></div></div><div>›</div></div>
+              </div>
+            </section>
+
+            <section class="mobile-screen right" id="screen-case" data-title="Case">
+              <div class="appbar">
+                <div class="row"><div class="row" style="gap:8px"><div class="iconbtn" id="backFromCase">←</div><div class="title">Case Detail</div></div><div class="row"><div class="iconbtn">🎤</div><div class="iconbtn">⋯</div></div></div>
+              </div>
+              <div class="content">
+                <div class="summary">
+                  <div class="top"><div class="ava2">RK</div><div><div style="font-size:20px;font-weight:900">Ramesh Kumar</div><div style="font-size:13px;opacity:.9">vs. State of Delhi</div></div><div class="badge b-green" style="background:#def7e7">Active</div></div>
+                  <div class="kv">
+                    <div>Case No.</div><div>Crl. M.C. 1234/2024</div>
+                    <div>Court</div><div>Delhi High Court</div>
+                    <div>Next Hearing</div><div>24 May 2025, 10:30 AM</div>
+                    <div>Payment</div><div><span class="badge b-red">Pending</span> ₹15,000 Due</div>
+                    <div>Communication</div><div>WhatsApp • Approval Required</div>
+                  </div>
+                </div>
+                <div class="tabs"><div class="tab active">Chat</div><div class="tab">Documents</div><div class="tab">Notes</div><div class="tab">Timeline</div></div>
+                <div class="chat">
+                  <div class="bubble ai"><strong>CaseFlow AI</strong><br>Good morning, Vikram. Here’s what’s happening in Ramesh Kumar vs. State. Next hearing is 24 May 2025 at 10:30 AM before Justice A. K. Mehta.</div>
+                  <div class="bubble me">Please draft a reply to the IO’s last message and remind the client to bring the tax receipt.</div>
+                  <div class="bubble ai">Draft prepared. Client reminder is set to <strong>Approval Required</strong> because this case is in controlled communication mode.</div>
+                </div>
+                <div class="chatinput">Ask CaseFlow AI… <span style="margin-left:auto">🎤</span> <span>➤</span></div>
+                <div class="actions">
+                  <div class="action">🤖<br>Ask AI</div>
+                  <div class="action">📨<br>Send Update</div>
+                  <div class="action">📝<br>Add Note</div>
+                  <div class="action">📷<br>Scan Doc</div>
+                  <div class="action">📄<br>Prepare Vakalath</div>
+                </div>
+              </div>
+            </section>
+
+            <section class="mobile-screen right" id="screen-approvals" data-title="Approvals">
+              <div class="appbar">
+                <div class="row"><div class="title">Approval Queue</div><div class="iconbtn">🎤</div></div>
+              </div>
+              <div class="content">
+                <div class="chips-row"><div class="filter-chip active">All (7)</div><div class="filter-chip">High Priority (2)</div><div class="filter-chip">Mine (3)</div><div class="filter-chip">Filters</div></div>
+                <div class="list">
+                  <div class="card queue-item open-approval"><div class="qicon" style="background:#e7f0ff;color:#1e4fd7">💬</div><div><div class="row"><div class="name">Client Message Draft</div><div class="muteright">9:20 AM</div></div><div class="meta">Ramesh Kumar vs. State • Drafted by Vikram Singh</div><span class="badge b-red">High Priority</span><div class="approve-btns"><div class="smallbtn primary">Review</div><div class="smallbtn">Reject</div></div></div></div>
+                  <div class="card queue-item open-approval"><div class="qicon" style="background:#def7e7;color:#137a46">📄</div><div><div class="row"><div class="name">Vakalath Draft</div><div class="muteright">9:05 AM</div></div><div class="meta">Sunita Sharma vs. ICICI Bank • Drafted by Priya Nair</div><span class="badge b-red">High Priority</span><div class="approve-btns"><div class="smallbtn primary">Review</div><div class="smallbtn">Reject</div></div></div></div>
+                  <div class="card queue-item"><div class="qicon" style="background:#efe7ff;color:#6d3edb">📅</div><div><div class="row"><div class="name">Hearing Update</div><div class="muteright">8:45 AM</div></div><div class="meta">Mohd. Arif vs. XYZ Pvt. Ltd. • Drafted by Arjun Malik</div><span class="badge b-orange">Medium</span><div class="approve-btns"><div class="smallbtn primary">Review</div><div class="smallbtn">Reject</div></div></div></div>
+                  <div class="card queue-item"><div class="qicon" style="background:#fff1dd;color:#a76100">₹</div><div><div class="row"><div class="name">Petty Payment Closure</div><div class="muteright">Yesterday</div></div><div class="meta">Amit Singhal vs. State • Amount ₹7,500 • Drafted by Kavita Rao</div><span class="badge b-red">High Priority</span><div class="approve-btns"><div class="smallbtn primary">Review</div><div class="smallbtn">Reject</div></div></div></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="mobile-screen right" id="screen-approval-detail" data-title="Approval Detail">
+              <div class="appbar">
+                <div class="row"><div class="row" style="gap:8px"><div class="iconbtn" id="backFromApproval">←</div><div class="title">Approval Detail</div></div><div class="iconbtn">⋯</div></div>
+              </div>
+              <div class="content">
+                <div class="card">
+                  <div class="row"><div><div class="name">Client Message Draft</div><div class="meta">Ramesh Kumar vs. State • 9:20 AM</div></div><span class="badge b-red">High Priority</span></div>
+                </div>
+                <div class="card">
+                  <div class="name">Drafted Message</div>
+                  <div class="meta" style="margin-top:8px">“Sir, your next hearing is on 24 May 2025 at 10:30 AM before the Delhi High Court. Please bring the original tax receipt and ID proof. Kindly contact the office if you need help.”</div>
+                </div>
+                <div class="card">
+                  <div class="name">Controls</div>
+                  <div class="meta">Communication Mode: Approval Required<br>Payment Status: Pending<br>Prepared by: Adv. Vikram Singh</div>
+                </div>
+                <div class="approve-btns" style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr 1fr">
+                  <div class="smallbtn">Edit</div>
+                  <div class="smallbtn">Reject</div>
+                  <div class="smallbtn primary" id="approveToastBtn">Approve</div>
+                </div>
+              </div>
+            </section>
+
+            <section class="mobile-screen right" id="screen-office" data-title="Back Office">
+              <div class="appbar">
+                <div class="row"><div><div class="tiny">Welcome back, Shiv Kumar</div><div class="title">Back Office</div></div><div class="iconbtn">☰</div></div>
+              </div>
+              <div class="content">
+                <div class="statbar">
+                  <div class="stat"><div class="cap">Active Cases</div><strong>2,348</strong><span class="badge b-green">+8.4%</span></div>
+                  <div class="stat"><div class="cap">Today’s Hearings</div><strong>156</strong><span class="badge b-blue">Today</span></div>
+                  <div class="stat"><div class="cap">Pending Approvals</div><strong>84</strong><span class="badge b-orange">Needs review</span></div>
+                  <div class="stat"><div class="cap">Petty Risk</div><strong>37</strong><span class="badge b-red">High</span></div>
+                </div>
+                <div class="toolrow"><div class="tool">Voice Intake</div><div class="tool">Bulk Import</div><div class="tool">QR Scan</div><div class="tool">OCR Queue</div><div class="tool">Verify Files</div></div>
+                <div class="voicebox">
+                  <div class="name">Capture case details using voice</div>
+                  <div class="wave">〰️🎤〰️</div>
+                  <div class="select">Select Court: Court 2</div>
+                  <div class="select">Select Case Type: Criminal Case</div>
+                  <div class="smallbtn primary" style="margin-top:10px;display:inline-block" id="intakeToastBtn">Start Voice Intake</div>
+                </div>
+                <div class="group-title"><span>Recent Intakes</span><span>View all</span></div>
+                <div class="list">
+                  <div class="card"><div class="row"><div><div class="name">State vs. Ramesh K.</div><div class="meta">22 May 2025, 09:45 AM</div></div><span class="badge b-green">Completed</span></div></div>
+                  <div class="card"><div class="row"><div><div class="name">State vs. Imran Ali</div><div class="meta">22 May 2025, 09:30 AM</div></div><span class="badge b-green">Completed</span></div></div>
+                  <div class="card"><div class="row"><div><div class="name">State vs. Suresh B.</div><div class="meta">22 May 2025, 09:12 AM</div></div><span class="badge b-blue">Processing</span></div></div>
+                </div>
+                <div class="group-title"><span>Historical File Load</span><span>Today 09:15 AM</span></div>
+                <table class="table">
+                  <tr><th>Stage</th><th>Count</th><th>Status</th></tr>
+                  <tr><td>Imported</td><td>142,650 / 150,000</td><td><span class="badge b-blue">95%</span></td></tr>
+                  <tr><td>QR Tagged</td><td>132,485 / 150,000</td><td><span class="badge b-blue">88%</span></td></tr>
+                  <tr><td>Scanned</td><td>128,920 / 150,000</td><td><span class="badge b-green">86%</span></td></tr>
+                  <tr><td>Clerk Verified</td><td>116,230 / 150,000</td><td><span class="badge b-orange">77%</span></td></tr>
+                  <tr><td>Lawyer Approved</td><td>98,745 / 150,000</td><td><span class="badge b-orange">66%</span></td></tr>
+                  <tr><td>AI Active</td><td>87,310 / 150,000</td><td><span class="badge b-purple">58%</span></td></tr>
+                </table>
+                <div class="group-title"><span>Petty / Fine Risk Queue</span><span>37 records</span></div>
+                <table class="table">
+                  <tr><th>Case</th><th>Amount</th><th>Payment</th><th>Risk</th></tr>
+                  <tr><td>PF/2456/2024<br><span class="meta">Traffic Fine</span></td><td>₹2,500</td><td><span class="badge b-orange">Partial</span></td><td><span class="badge b-red">High</span></td></tr>
+                  <tr><td>PF/2450/2024<br><span class="meta">Local By-law</span></td><td>₹1,000</td><td><span class="badge b-red">Unpaid</span></td><td><span class="badge b-red">High</span></td></tr>
+                  <tr><td>PF/2443/2024<br><span class="meta">Traffic Fine</span></td><td>₹1,500</td><td><span class="badge b-green">Paid</span></td><td><span class="badge b-orange">Medium</span></td></tr>
+                </table>
+              </div>
+            </section>
+
+          </div>
+
+          <div class="fab" id="globalFab">🎤</div>
+          <div class="toast" id="toast">Voice assistant activated</div>
+          <div class="bottomnav">
+            <div class="navitem active" data-target="home"><span class="ico">🏠</span>Home</div>
+            <div class="navitem" data-target="today"><span class="ico">📅</span>Today</div>
+            <div class="navitem" data-target="case"><span class="ico">📂</span>Cases</div>
+            <div class="navitem" data-target="approvals"><span class="ico">✅</span>Approvals</div>
+            <div class="navitem" data-target="office"><span class="ico">🛠️</span>Office</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  const screens = ['home','today','case','approvals','approval-detail','office'];
+  let current='home';
+  let previous='home';
+  const toast = document.getElementById('toast');
+  const bottomNavItems = document.querySelectorAll('.bottomnav .navitem');
+  const chips = document.querySelectorAll('.mini-actions .chip');
+
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(()=>toast.classList.remove('show'), 1800);
+  }
+
+  function showScreen(name){
+    if(!screens.includes(name) || name===current) return;
+    previous = current;
+    const currentIndex = screens.indexOf(current);
+    const nextIndex = screens.indexOf(name);
+    const direction = nextIndex > currentIndex ? 'forward' : 'back';
+
+    screens.forEach(id => {
+      const el = document.getElementById('screen-'+id);
+      if(!el) return;
+      el.classList.remove('active','left','right');
+      if(id === name){
+        el.classList.add('active');
+      } else {
+        el.classList.add(direction === 'forward' ? 'left' : 'right');
+      }
+    });
+    current = name;
+
+    bottomNavItems.forEach(item=>item.classList.toggle('active', item.dataset.target===name || (name==='approval-detail' && item.dataset.target==='approvals')));
+    chips.forEach(c=>c.classList.toggle('active', c.dataset.goto===name));
+  }
+
+  function backToPrevious(fallback='home'){
+    showScreen(previous || fallback);
+  }
+
+  bottomNavItems.forEach(item=>item.addEventListener('click', ()=>showScreen(item.dataset.target)));
+  chips.forEach(item=>item.addEventListener('click', ()=>showScreen(item.dataset.goto)));
+
+  document.querySelectorAll('.open-case').forEach(el=>el.addEventListener('click', ()=>showScreen('case')));
+  document.querySelectorAll('.open-approval').forEach(el=>el.addEventListener('click', ()=>showScreen('approval-detail')));
+  document.getElementById('backFromCase').addEventListener('click', ()=>backToPrevious('home'));
+  document.getElementById('backFromApproval').addEventListener('click', ()=>showScreen('approvals'));
+  document.getElementById('lawyerModeBtn').addEventListener('click', ()=>showScreen('home'));
+  document.getElementById('officeModeBtn').addEventListener('click', ()=>showScreen('office'));
+  document.getElementById('resetBtn').addEventListener('click', ()=>showScreen('home'));
+
+  document.getElementById('voiceToastBtn').addEventListener('click', ()=>showToast('Listening: “Show today’s cases”'));
+  document.getElementById('courtVoiceBtn').addEventListener('click', ()=>showToast('Voice query: Today’s court board ready'));
+  document.getElementById('globalFab').addEventListener('click', ()=>showToast('Voice assistant activated'));
+  document.getElementById('approveToastBtn').addEventListener('click', ()=>showToast('Draft approved and queued for sending'));
+  document.getElementById('intakeToastBtn').addEventListener('click', ()=>showToast('Voice intake started for new case'));
+
+  showScreen('home');
+</script>
+</body>
+</html>
